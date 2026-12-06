@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapten Kod (Luar Talian): Function vs Procedure</title>
+<style>
+:root{--bg:#14123A;--panel:#1F1B5C;--ink:#FFF3D6;--yel:#FFD23F;--cy:#2EE6D6;--pk:#FF4D8D;--dk:#14123A}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--yel)}
+header h1{font-size:1.4rem;margin:0;color:var(--yel)}
+header small{display:block;color:var(--cy);font-size:.8rem}
+.av{font-size:2rem}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:90%;padding:12px 16px;border-radius:22px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:var(--panel);align-self:flex-start;border-bottom-left-radius:6px}
+.me{background:var(--cy);color:var(--dk);align-self:flex-end;border-bottom-right-radius:6px;font-weight:bold}
+.m b{color:var(--yel)}.me b{color:var(--dk)}
+code{background:#0B0A26;color:var(--cy);padding:1px 6px;border-radius:8px;font-family:"Courier New",monospace}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button,.chips button{background:var(--yel);color:var(--dk);border:0;border-radius:999px;padding:10px 16px;font:bold .95rem "Trebuchet MS",sans-serif;cursor:pointer}
+.opts button.ok{background:#3DDC84}.opts button.no{background:var(--pk)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 8px}
+form{display:flex;gap:8px;padding:12px 16px 16px;background:var(--panel)}
+textarea{flex:1;resize:none;border-radius:20px;border:3px solid var(--cy);background:var(--bg);color:var(--ink);padding:10px 14px;font:1rem "Trebuchet MS",sans-serif}
+form button{background:var(--pk);color:var(--dk);border:0;border-radius:20px;padding:0 20px;font:bold 1rem "Trebuchet MS",sans-serif;cursor:pointer}
+pre{background:#0B0A26;color:var(--cy);padding:12px;border-radius:14px;margin:8px 0 0;font-family:'Courier New',monospace;white-space:pre-wrap;overflow-x:auto}.gd{position:fixed;inset:0;background:rgba(10,9,38,.94);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;overflow-y:auto}.gc{background:var(--panel);border:3px solid var(--yel);border-radius:28px;padding:24px;max-width:560px;line-height:1.5}.gc h2{color:var(--yel);margin:0 0 12px}.gc p{margin:8px 0}.gc button{margin-top:14px;background:var(--pk);color:var(--dk);border:0;border-radius:999px;padding:12px 24px;font:bold 1.05rem 'Trebuchet MS',sans-serif;cursor:pointer}</style></head><body>
+<header><div class="av">🧑‍🚀</div><div><h1>Kapten Kod</h1><small>Tutor Level 4.2.1 · Function vs Procedure (luar talian)</small></div></header>
+<div id="log" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form id="f"><textarea id="t" rows="2" placeholder="Taip soalan atau tampal kod anda…"></textarea><button>Hantar</button></form>
+<div class="gd" id="gd"><div class="gc"><h2>🎮 Cara Guna Kapten Kod</h2>
+<p><b style="color:var(--cy)">1️⃣ Tanya:</b> tekan butang pilihan atau taip soalan, contoh “apa itu function?”.</p>
+<p><b style="color:var(--cy)">2️⃣ 🎯 Kuiz:</b> 20 soalan rawak. Tekan jawapan, dapat <b style="color:var(--yel)">lencana</b> di hujung.</p>
+<p><b style="color:var(--cy)">3️⃣ 🔧 Cabaran Baiki Kod:</b> bot tunjuk kod rosak. Tampal kod yang betul. Taip <b style="color:var(--yel)">petunjuk</b> atau <b style="color:var(--yel)">langkau</b> jika perlu.</p>
+<p><b style="color:var(--cy)">4️⃣ 🐞 Semak Kod:</b> tampal kod sendiri untuk dapat petunjuk. Guna <b style="color:var(--yel)">Shift+Enter</b> untuk baris baharu.</p>
+<p><b style="color:var(--cy)">5️⃣ Ingat:</b> bot ini bukan AI sebenar. Jika keliru, tanya cikgu!</p>
+<button onclick="document.getElementById('gd').style.display='none'">Mula Misi! ▶</button></div></div>
+<script>
+const log=document.getElementById('log'),t=document.getElementById('t'),chips=document.getElementById('chips');
+function fill(el,text){el.textContent='';text.split('**').forEach((p,i)=>{if(i%2){const b=document.createElement('b');b.textContent=p;el.append(b)}else p.split('`').forEach((q,j)=>{if(j%2){const c=document.createElement('code');c.textContent=q;el.append(c)}else el.append(q)})})}
+function add(cls,text){const d=document.createElement('div');d.className='m '+cls;fill(d,text);log.append(d);log.scrollTop=log.scrollHeight;return d}
+const KB=[
+{k:['function','fungsi'],a:'**Function** menyelesaikan satu tugas dan **memulangkan nilai**.\nContoh MyStemVille: baki 220, beli item 200 → function pulangkan baki **20**.\nKod: `def baki(awal, harga): return awal - harga`\nSoalan semak: apakah kata kunci yang memulangkan nilai?'},
+{k:['procedure','prosedur'],a:'**Procedure** melakukan tugas berulang dan **tidak memulangkan nilai**.\nContoh: klik butang profil → papar ID, level, mata.\nDalam Python, procedure tetap memulangkan **None**.\nSoalan semak: apakah nilai yang dipulangkan procedure Python?'},
+{k:['parameter','argumen','argument'],a:'**Parameter** = pemboleh ubah dalam definisi (`def beli(harga)`).\n**Argumen** = nilai sebenar yang dihantar semasa panggilan (`beli(200)`).\nIngat: parameter ialah bekas, argumen ialah isinya.\nSoalan semak: dalam `beli(150)`, apakah 150?'},
+{k:['none'],a:'**None** ialah nilai yang dipulangkan Python bila function tiada arahan `return`. Itulah sebab procedure Python sebenarnya memulangkan **None**.'},
+{k:['return','pulang'],a:'`return` menghantar hasil kembali kepada tempat function dipanggil. Tanpa `return`, Python beri **None**.'},
+{k:['built-in','builtin','user-defined','sedia ada'],a:'**Built-in**: sudah ada dalam Python (`print`, `len`, `max`).\n**User-defined**: ditulis sendiri dengan `def` (contoh `baki`).'},
+{k:['beza','bezanya','banding','perbezaan','persamaan'],a:'**Sama:** ada nama khusus, boleh ada parameter, ada urutan arahan, boleh guna semula.\n**Beza:** Function pulang **nilai** (boleh built-in); Procedure pulang **None** dan ditulis pengguna, tak semestinya perlu input.'},
+{k:['kenapa','modular','guna function','faedah'],a:'Kod modular **lebih kemas** (tiada kod berulang), **sistematik** (setiap tugas ada nama) dan **mudah dinyahpepijat** (cari ralat modul demi modul).'},
+{k:['def'],a:'`def` ialah kata kunci untuk **mentakrif** function atau procedure, contoh `def papar_profil():`. Jangan lupa tanda **:** dan inden di baris seterusnya.'},
+{k:['python','1991'],a:'Python ialah bahasa pengaturcaraan **sumber terbuka** yang wujud sejak **1991**.'}
+];
+let Q=[];const BANK=[
+{q:'Kira jumlah skor pemain. Function atau Procedure?',o:['Function','Procedure'],a:0,e:'Function: kita perlukan nilai jumlah skor dipulangkan.'},
+{q:'Papar sepanduk "Game Over". Function atau Procedure?',o:['Function','Procedure'],a:1,e:'Procedure: hanya memaparkan, tiada nilai dipulangkan.'},
+{q:'Semak baki nyawa pemain. Function atau Procedure?',o:['Function','Procedure'],a:0,e:'Function: nilai nyawa dipulangkan untuk digunakan.'},
+{q:'Procedure Python memulangkan apa?',o:['0','None','Tiada apa-apa langsung'],a:1,e:'Python memulangkan None bagi procedure.'},
+{q:'Dalam beli(200), apakah 200?',o:['Parameter','Argumen'],a:1,e:'200 ialah nilai sebenar yang dihantar: argumen.'},
+{q:'Dalam def beli(harga), apakah harga?',o:['Parameter','Argumen'],a:0,e:'harga ialah pemboleh ubah dalam definisi: parameter.'},
+{q:'Apakah kata kunci untuk mentakrif function?',o:['def','return','print'],a:0,e:'def digunakan untuk mentakrif function atau procedure.'},
+{q:'Apakah tugas return?',o:['Menghantar hasil kembali','Memadam kod','Mencetak teks'],a:0,e:'return menghantar hasil kepada tempat function dipanggil.'},
+{q:'print() ialah function jenis apa?',o:['Built-in','User-defined'],a:0,e:'print() sudah disediakan oleh Python: built-in.'},
+{q:'baki() yang kamu tulis sendiri ialah?',o:['Built-in','User-defined'],a:1,e:'Ditulis sendiri dengan def: user-defined.'},
+{q:'Tanda apa wajib di hujung baris def?',o:[';',':','.'],a:1,e:'Baris def mesti berakhir dengan tanda titik bertindih ( : ).'},
+{q:'Function tanpa return memberi apa?',o:['0','None','Ralat'],a:1,e:'Python memberi None jika tiada return.'},
+{q:'Yang manakah menjadikan kod lebih kemas?',o:['Tulis kod sama berulang','Guna function dan procedure','Tiada nama untuk tugas'],a:1,e:'Function dan procedure mengelakkan kod berulang.'},
+{q:'Procedure mesti menerima argumen?',o:['Mesti','Tak semestinya'],a:1,e:'Procedure tak semestinya menerima input.'},
+{q:'Kenapa kod modular mudah dinyahpepijat?',o:['Ralat dicari modul demi modul','Kod jadi lebih panjang','Tiada ralat langsung'],a:0,e:'Setiap tugas berasingan, jadi ralat lebih mudah dikesan.'},
+{q:'len("Ali") ialah?',o:['Function built-in, pulang 3','Procedure, pulang None','User-defined'],a:0,e:'len() ialah function built-in yang memulangkan 3.'},
+{q:'Butang profil MyStemVille menggunakan?',o:['Function','Procedure'],a:1,e:'Ia hanya memaparkan profil: procedure.'},
+{q:'Pengiraan baki selepas membeli item ialah tugas untuk?',o:['Function','Procedure'],a:0,e:'Nilai baki dipulangkan: function.'},
+{q:'Bilangan parameter dan argumen semasa panggilan mesti?',o:['Sepadan','Tak penting','Argumen lebih banyak'],a:0,e:'Bilangan hendaklah sepadan.'},
+{q:'Function atau procedure boleh dipanggil berulang kali?',o:['Boleh, itulah guna semula','Sekali sahaja'],a:0,e:'Boleh dipanggil berulang kali tanpa tulis semula kod.'}
+];
+let qi=-1,score=0;
+function quiz(){Q=BANK.slice().sort(()=>Math.random()-.5);qi=0;score=0;ask()}
+function ask(){
+  if(qi>=Q.length){finish();return}
+  const d=add('bot','Soalan '+(qi+1)+'/'+Q.length+'\n'+Q[qi].q);const w=document.createElement('div');w.className='opts';
+  Q[qi].o.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{
+    w.querySelectorAll('button').forEach((y,j)=>{y.disabled=true;if(j===Q[qi].a)y.className='ok'});
+    if(i===Q[qi].a){score++;b.className='ok';add('bot','✅ Betul! '+Q[qi].e)}else{b.className='no';add('bot','❌ Belum tepat. '+Q[qi].e)}
+    qi++;setTimeout(ask,600)};w.append(b)});
+  d.append(w);log.scrollTop=log.scrollHeight}
+function review(c){
+  const h=[];
+  if(!/def\s+\w+\s*\(.*\)\s*:/.test(c)&&/def\s/.test(c))h.push('Semak baris `def`: ada nama, kurungan `( )` dan tanda **:** di hujung?');
+  if(/def\s/.test(c)&&!/return/.test(c))h.push('Tiada `return`. Kod ini berlaku seperti **procedure** dan akan beri **None**. Adakah kamu mahu function yang pulangkan nilai?');
+  if(/=\s*\w+\(.*\)/.test(c)&&/print\(/.test(c)&&!/return/.test(c))h.push('Kamu simpan hasil panggilan dalam pemboleh ubah, tetapi function tiada `return`. Apakah nilai yang kamu jangka?');
+  if(/def\s+\w+\(\s*\)/.test(c)&&/\w+\(\s*\d+/.test(c.replace(/def[^\n]*/g,'')))h.push('Kamu hantar **argumen**, tetapi definisi tiada **parameter**. Bilangan mesti sepadan.');
+  const m=c.match(/def\s+(\w+)\s*\(([^)]*)\)/);
+  if(m){const np=m[2].trim()?m[2].split(',').length:0;const re=new RegExp('(^|[^\\w])'+m[1]+'\\(([^)]*)\\)','g');let x;const body=c.replace(/def[^\n]*/,'');while((x=re.exec(body))){const na=x[2].trim()?x[2].split(',').length:0;if(na!==np){h.push('`'+m[1]+'` ada **'+np+' parameter**, tetapi dipanggil dengan **'+na+' argumen**. Betulkan supaya sepadan.');break}}}
+  return h.length?'Petunjuk saya 🐞:\n• '+h.join('\n• ')+'\nCuba baiki dahulu, kemudian hantar semula!':'Tiada ralat jelas dikesan oleh semakan asas saya. Cuba terangkan: adakah kod ini function atau procedure, dan kenapa?'}
+
+let best=0;try{best=+localStorage.getItem('kk_best')||0}catch(e){}
+let fixDone=0;
+function badge(n){return n>=19?'🥇 Raja Function':n>=15?'🥈 Pahlawan Kod':n>=10?'🥉 Perantis Kod':'🌱 Pemula'}
+function finish(){qi=-1;if(score>best){best=score;try{localStorage.setItem('kk_best',best)}catch(e){}}
+  add('bot','🏆 Tamat! Skor: **'+score+' / '+Q.length+'**\nLencana: **'+badge(score)+'**\nSkor terbaik: **'+best+'**\n'+(score>=15?'Hebat! Cuba Cabaran Baiki Kod pula.':'Cuba lagi, atau tanya saya topik yang kurang faham.'))}
+function mism(c){const m=c.match(/def\s+(\w+)\s*\(([^)]*)\)/);if(!m)return false;const np=m[2].trim()?m[2].split(',').length:0;const body=c.replace(/def[^\n]*/,'');const re=new RegExp('(^|[^\\w])'+m[1]+'\\(([^)]*)\\)','g');let x;while((x=re.exec(body))){const na=x[2].trim()?x[2].split(',').length:0;if(na!==np)return true}return false}
+const FIX=[
+{c:'def baki(awal, harga)\n    return awal - harga\n\nprint(baki(220, 200))',h:'Lihat hujung baris def. Apa yang tertinggal?',t:c=>/def\s+baki\s*\(.*\)\s*:/.test(c)&&/return/.test(c)},
+{c:'def tambah(a, b):\n    jumlah = a + b\n\nhasil = tambah(2, 3)\nprint(hasil)\n# Mahu paparan 5, tetapi keluar None',h:'Function mesti memulangkan nilai. Apa kata kuncinya?',t:c=>/def\s+tambah\s*\(.*\)\s*:/.test(c)&&/return/.test(c)},
+{c:'def beli(harga):\n    return 220 - harga\n\nprint(beli(200, 20))',h:'Bilangan parameter dan argumen mesti sepadan.',t:c=>/def\s+beli/.test(c)&&/return/.test(c)&&!mism(c)},
+{c:'def papar_profil():\n    print("Pemain: Priya")\n\npapar_profil("Priya")',h:'Procedure ini tiada parameter. Pilih: tambah parameter atau buang argumen.',t:c=>/def\s+papar_profil/.test(c)&&/print/.test(c)&&!mism(c)}
+];
+let fx=-1,fo=[];
+function showFix(){const C=FIX[fo[fx]];const d=add('bot','🔧 Cabaran '+(fx+1)+'/'+FIX.length+': Baiki kod ini, kemudian tampal versi yang betul.\n(Taip **petunjuk**, **langkau** atau **keluar**.)');const p=document.createElement('pre');p.textContent=C.c;d.append(p);log.scrollTop=log.scrollHeight}
+function startFix(){fo=FIX.map((_,i)=>i).sort(()=>Math.random()-.5);fx=0;fixDone=0;t.rows=6;setTimeout(showFix,200);return 'Mod **Cabaran Baiki Kod** bermula! Guna **Shift+Enter** untuk baris baharu, kemudian tekan Hantar.'}
+function nextFix(){fx++;if(fx>=FIX.length){fx=-1;t.rows=2;add('bot','🛠️ Semua cabaran selesai! Betul: **'+fixDone+' / '+FIX.length+'**\nLencana: **'+(fixDone===FIX.length?'🔧 Pembaiki Kod Hebat':fixDone>=2?'🔩 Pembaiki Kod':'🪛 Pembaiki Muda')+'**')}else showFix()}
+function fixReply(x){const z=x.toLowerCase().trim();
+  if(z==='keluar'){fx=-1;t.rows=2;return 'Keluar dari cabaran. Pilih menu di bawah.'}
+  if(z==='langkau'||z==='skip'){setTimeout(nextFix,400);return 'Dilangkau.'}
+  if(z==='petunjuk'||z==='hint')return '💡 '+FIX[fo[fx]].h;
+  if(FIX[fo[fx]].t(x)){fixDone++;setTimeout(nextFix,600);return '✅ Betul! Kod kamu sudah dibaiki.'}
+  return '❌ Belum betul lagi. Cuba semak semula, atau taip **petunjuk**.'}
+function showGuide(){document.getElementById('gd').style.display='flex'}
+let chk=null,tries=0;
+KB[0].c='f';KB[1].c='p';KB[2].c='a';
+const CHK={
+f:{r:/return|pulang/,ok:'✅ Betul! **return** memulangkan nilai dalam function.',hint:'💡 Hampir. Petunjuk: ia kata kunci dalam `def baki` yang menghantar hasil kembali. Cuba lagi, atau taip **tak tahu**.',ans:'**return**'},
+p:{r:/none/,ok:'✅ Betul! Procedure Python memulangkan **None**.',hint:'💡 Hampir. Petunjuk: nilai khas Python yang bermaksud “tiada nilai”. Cuba lagi, atau taip **tak tahu**.',ans:'**None**'},
+a:{r:/argumen|argument/,ok:'✅ Betul! 150 ialah **argumen**, nilai sebenar yang dihantar.',hint:'💡 Hampir. Petunjuk: parameter ada dalam def; yang ini ada semasa panggilan. Cuba lagi, atau taip **tak tahu**.',ans:'**argumen**'}
+};
+function chkReply(x){const z=x.toLowerCase().trim(),C=CHK[chk];
+  if(C.r.test(z)){chk=null;tries=0;return C.ok}
+  tries++;if(/tak tahu|jawapan|entah|skip|langkau/.test(z)||tries>=3){const a=C.ans;chk=null;tries=0;return 'Tak mengapa! Jawapannya: '+a+'. Cuba soalan lain atau taip **kuiz**.'}
+  return C.hint}
+function reply(x){
+  if(fx>=0)return fixReply(x);
+  if(chk&&x.length<30&&!/\?|kuiz|quiz|cabaran|baiki|lencana|panduan|bantuan/i.test(x))return chkReply(x);
+  chk=null;tries=0;
+  const s=x.toLowerCase();
+  if(/cabaran|baiki/.test(s)&&!/\bdef\b/.test(s))return startFix();
+  if(/lencana/.test(s))return 'Lencana terbaik kuiz: **'+badge(best)+'** (skor '+best+'/20). Lencana: 🌱 Pemula (0-9), 🥉 Perantis (10-14), 🥈 Pahlawan (15-18), 🥇 Raja Function (19-20).';
+  if(/panduan|bantuan|cara guna/.test(s)){showGuide();return 'Ini panduan penggunaan ya!'}
+  if(/\bdef\b/.test(s)&&/\n|\(/.test(x)&&x.length>25)return review(x);
+  if(/kuiz|quiz|soalan|test/.test(s)){setTimeout(quiz,200);return 'Jom kuiz! 🎯 Jawab satu demi satu.'}
+  let best=null,bs=0;KB.forEach(e=>{const n=e.k.filter(k=>s.includes(k)).length;if(n>bs){bs=n;best=e}});
+  chk=best&&best.c?best.c:null;tries=0;return best?best.a:'Hmm, saya belum tahu jawapan itu. Cuba tanya tentang **Function**, **Procedure**, **Parameter/Argumen**, **None**, **return** atau **built-in**, atau taip **kuiz**. Untuk soalan lain, tanya cikgu ya!'}
+function send(x){x=x.trim();if(!x)return;t.value='';t.rows=2;add('me',x);setTimeout(()=>add('bot',reply(x)),350)}
+add('bot','Hai, saya **Kapten Kod**! 🚀 Tanya saya tentang **Function** dan **Procedure**, atau pilih di bawah.');
+[['📖 Function','Apa itu function?'],['🎬 Procedure','Apa itu procedure?'],['🧩 Parameter vs Argumen','Beza parameter dan argumen?'],['⚔️ Function vs Procedure','Apa beza function dan procedure?'],['🎯 Kuiz!','kuiz']].forEach(([l,q])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>send(q);chips.append(b)});
+const cb=document.createElement('button');cb.type='button';cb.textContent='🐞 Semak kod saya';cb.onclick=()=>{t.value='Semak kod saya:\n';t.rows=8;t.focus()};chips.append(cb);
+[['🔧 Cabaran baiki kod','cabaran baiki kod'],['🏅 Lencana saya','lencana'],['❓ Panduan','panduan']].forEach(([l,q])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>send(q);chips.append(b)});
+document.getElementById('f').onsubmit=e=>{e.preventDefault();send(t.value)};
+t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(t.value)}};
+</script></body></html>
